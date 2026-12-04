@@ -1,0 +1,4 @@
+application:
+  name: Service Commande
+  message: Rafraîchissement dynamique réussi sans redémarrage !
+  devise: FCFA

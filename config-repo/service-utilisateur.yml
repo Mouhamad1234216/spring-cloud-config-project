@@ -1,0 +1,8 @@
+application:
+  name: Service Utilisateur
+
+  message: Configuration actualisée sans redémarrage !
+
+  maintenance: false
+
+  devise: FCFA

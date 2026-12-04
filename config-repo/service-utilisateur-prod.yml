@@ -1,0 +1,4 @@
+application:
+  name: Service Utilisateur
+  message: Configuration modifiée sans redémarrage !
+  devise: FCFA

@@ -1,0 +1,42 @@
+﻿services:
+  config-server:
+    image: config-server:1.0
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    environment:
+      CONFIG_SERVER_USERNAME: "${CONFIG_SERVER_USERNAME}"
+      CONFIG_SERVER_PASSWORD: "${CONFIG_SERVER_PASSWORD}"
+      SPRING_CLOUD_CONFIG_SERVER_GIT_URI: "file:///config-repo"
+    volumes:
+      - "C:/config-repo:/config-repo"
+
+  service-utilisateur:
+    image: service-utilisateur:1.0
+    container_name: service-utilisateur
+    ports:
+      - "8081:8081"
+    environment:
+      CONFIG_SERVER_USERNAME: "${CONFIG_SERVER_USERNAME}"
+      CONFIG_SERVER_PASSWORD: "${CONFIG_SERVER_PASSWORD}"
+      SERVICE_USER_USERNAME: "${SERVICE_USER_USERNAME}"
+      SERVICE_USER_PASSWORD: "${SERVICE_USER_PASSWORD}"
+      CONFIG_SERVER_URL: "http://config-server:8888"
+    depends_on:
+      - config-server
+    restart: on-failure
+
+  service-commande:
+    image: service-commande:1.0
+    container_name: service-commande
+    ports:
+      - "8082:8082"
+    environment:
+      CONFIG_SERVER_USERNAME: "${CONFIG_SERVER_USERNAME}"
+      CONFIG_SERVER_PASSWORD: "${CONFIG_SERVER_PASSWORD}"
+      SERVICE_COMMANDE_USERNAME: "${SERVICE_COMMANDE_USERNAME}"
+      SERVICE_COMMANDE_PASSWORD: "${SERVICE_COMMANDE_PASSWORD}"
+      CONFIG_SERVER_URL: "http://config-server:8888"
+    depends_on:
+      - config-server
+    restart: on-failure
