@@ -1,0 +1,83 @@
+﻿services:
+  config-server:
+    build:
+      context: ./config-server
+    image: config-server-observability:1.0
+    ports:
+      - "8889:8888"
+    environment:
+      CONFIG_SERVER_USERNAME: ${CONFIG_SERVER_USERNAME}
+      CONFIG_SERVER_PASSWORD: ${CONFIG_SERVER_PASSWORD}
+      SPRING_CLOUD_CONFIG_SERVER_GIT_URI: file:///config-repo
+    volumes:
+      - ./config-repo:/config-repo
+    networks:
+      - monitoring
+
+  service-utilisateur:
+    build:
+      context: ./service-utilisateur
+    image: service-utilisateur-observability:1.0
+    ports:
+      - "8083:8081"
+    environment:
+      CONFIG_SERVER_USERNAME: ${CONFIG_SERVER_USERNAME}
+      CONFIG_SERVER_PASSWORD: ${CONFIG_SERVER_PASSWORD}
+      SERVICE_USER_USERNAME: ${SERVICE_USER_USERNAME}
+      SERVICE_USER_PASSWORD: ${SERVICE_USER_PASSWORD}
+      CONFIG_SERVER_URL: http://config-server:8888
+    depends_on:
+      - config-server
+    networks:
+      - monitoring
+
+  service-commande:
+    build:
+      context: ./service-commande
+    image: service-commande-observability:1.0
+    ports:
+      - "8084:8082"
+    environment:
+      CONFIG_SERVER_USERNAME: ${CONFIG_SERVER_USERNAME}
+      CONFIG_SERVER_PASSWORD: ${CONFIG_SERVER_PASSWORD}
+      SERVICE_COMMANDE_USERNAME: ${SERVICE_COMMANDE_USERNAME}
+      SERVICE_COMMANDE_PASSWORD: ${SERVICE_COMMANDE_PASSWORD}
+      CONFIG_SERVER_URL: http://config-server:8888
+    depends_on:
+      - config-server
+    networks:
+      - monitoring
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/secrets:/etc/prometheus/secrets:ro
+    depends_on:
+      - config-server
+      - service-utilisateur
+      - service-commande
+    networks:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+    volumes:
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - monitoring
+
+networks:
+  monitoring:
+
+volumes:
+  grafana-data:

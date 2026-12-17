@@ -1,0 +1,27 @@
+﻿global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'config-server'
+    metrics_path: '/actuator/prometheus'
+    basic_auth:
+      username: 'configadmin'
+      password_file: '/etc/prometheus/secrets/config-server-password.txt'
+    static_configs:
+      - targets: ['config-server:8887']
+
+  - job_name: 'service-utilisateur'
+    metrics_path: '/actuator/prometheus'
+    basic_auth:
+      username: 'utilisateuradmin'
+      password_file: '/etc/prometheus/secrets/utilisateur-password.txt'
+    static_configs:
+      - targets: ['service-utilisateur:8081']
+
+  - job_name: 'service-commande'
+    metrics_path: '/actuator/prometheus'
+    basic_auth:
+      username: 'commandeadmin'
+      password_file: '/etc/prometheus/secrets/commande-password.txt'
+    static_configs:
+      - targets: ['service-commande:8082']
